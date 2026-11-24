@@ -1,4 +1,9 @@
-<div class="min-h-dvh bg-[#f5f7fa] text-slate-900">
+<div
+  class="min-h-dvh bg-[#f5f7fa] text-slate-900 [--color-brand-dark:color-mix(in_srgb,var(--color-brand),black_20%)] [--school-nav-active:color-mix(in_srgb,var(--school-primary),var(--school-sidebar-ink)_18%)]"
+  [style.--school-primary]="theme().primary"
+  [style.--school-sidebar-ink]="theme().sidebarInk"
+  [style.--color-brand]="theme().brand"
+>
   <!-- Mobile backdrop -->
   @if (sidebarOpen()) {
     <div
@@ -11,28 +16,32 @@
   <!-- Sidebar -->
   <aside
     id="dashboard-sidebar"
-    class="fixed inset-y-0 left-0 isolate z-40 flex w-60 -translate-x-full flex-col bg-[#002852] text-white transition-transform duration-200 lg:translate-x-0"
+    class="fixed inset-y-0 left-0 isolate z-40 flex w-60 -translate-x-full flex-col bg-(--school-primary) text-(--school-sidebar-ink) transition-transform duration-200 lg:translate-x-0"
     [class.translate-x-0]="sidebarOpen()"
     aria-label="Main navigation"
   >
     <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[42%]">
       <img src="/images/bg-sidebar.jpg" alt="" class="h-full w-full object-cover object-center" />
       <div
-        class="absolute inset-0 bg-linear-to-b from-[#002852] via-[#002852]/75 to-[#002852]/10"
+        class="absolute inset-0 bg-linear-to-b from-(--school-primary) via-(--school-primary)/90 to-(--school-primary)/45"
       ></div>
     </div>
 
     <div class="flex h-20 shrink-0 items-center justify-between gap-3 px-4">
-      <a routerLink="overview" class="min-w-0 rounded-md bg-white px-2.5 py-1.5">
+      <a
+        routerLink="overview"
+        class="min-w-0 rounded-md px-2.5 py-1.5"
+        [style.background-color]="theme().logoBackground"
+      >
         <img
-          src="/images/logos/group-logo-4.svg"
-          alt="Braeburn Group overview"
-          class="h-9 w-auto max-w-full"
+          [src]="theme().logo"
+          [alt]="theme().logoName + ' overview'"
+          class="h-9 w-auto max-w-full object-contain"
         />
       </a>
       <button
         type="button"
-        class="rounded-md p-1.5 text-white hover:bg-white/15 lg:hidden"
+        class="rounded-md p-1.5 hover:bg-(--school-sidebar-ink)/15 lg:hidden"
         (click)="sidebarOpen.set(false)"
         aria-label="Close navigation"
       >
@@ -43,28 +52,35 @@
     <!-- Current school -->
     <button
       type="button"
-      class="group mx-3 flex shrink-0 items-center gap-2.5 rounded-xl border border-white/15 bg-white/8 px-3 py-2.5 text-left transition hover:bg-white/15"
+      class="group mx-3 flex shrink-0 items-center gap-2.5 rounded-xl border border-(--school-sidebar-ink)/20 bg-(--school-sidebar-ink)/8 px-3 py-2.5 text-left transition hover:bg-(--school-sidebar-ink)/15"
       title="Change school"
       aria-haspopup="dialog"
       (click)="changeSchool()"
     >
       <span
-        class="grid size-9 shrink-0 place-items-center rounded-lg bg-white/12 text-white"
+        class="grid size-9 shrink-0 place-items-center rounded-lg bg-(--school-sidebar-ink)/12"
         aria-hidden="true"
       >
         <app-icon [name]="school().all ? 'all-schools' : 'school'" class="size-[1.1rem]" />
       </span>
       <span class="min-w-0 flex-1 leading-tight">
         <span class="block truncate text-sm font-semibold">{{ school().name }}</span>
-        <span class="block truncate text-xs text-blue-100/85">{{ school().detail }}</span>
+        <span class="block truncate text-xs text-(--school-sidebar-ink)/85">{{
+          school().detail
+        }}</span>
       </span>
-      <app-icon name="chevron-up-down" class="size-4 text-blue-100/80 group-hover:text-white" />
+      <app-icon
+        name="chevron-up-down"
+        class="size-4 text-(--school-sidebar-ink)/80 group-hover:text-(--school-sidebar-ink)"
+      />
       <span class="sr-only">Change school</span>
     </button>
 
     <nav class="mt-5 min-h-0 flex-1 overflow-y-auto px-3 pb-5">
       @for (section of navSections; track section.title) {
-        <p class="px-3 text-[0.68rem] font-semibold tracking-wider text-blue-100/80 uppercase">
+        <p
+          class="px-3 text-[0.68rem] font-semibold tracking-wider text-(--school-sidebar-ink)/80 uppercase"
+        >
           {{ section.title }}
         </p>
         <ul class="mt-2 mb-4 space-y-1">
@@ -73,12 +89,12 @@
               @if (item.children; as children) {
                 <button
                   type="button"
-                  class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-white/12 hover:text-white"
+                  class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-(--school-nav-active)"
                   [class]="
                     activeSection() === item.path
-                      ? 'font-semibold text-white' +
-                        (isMenuExpanded(item.path) ? '' : ' bg-[#25537e]')
-                      : 'text-white/90'
+                      ? 'font-semibold' +
+                        (isMenuExpanded(item.path) ? '' : ' bg-(--school-nav-active)')
+                      : 'text-(--school-sidebar-ink)/90'
                   "
                   [attr.aria-expanded]="isMenuExpanded(item.path)"
                   [attr.aria-controls]="'submenu-' + item.path"
@@ -88,24 +104,24 @@
                   <span class="flex-1">{{ item.label }}</span>
                   <app-icon
                     name="chevron-down"
-                    class="size-4 text-blue-100/80 transition-transform duration-200"
+                    class="size-4 text-(--school-sidebar-ink)/80 transition-transform duration-200"
                     [class.rotate-180]="isMenuExpanded(item.path)"
                   />
                 </button>
                 <ul
                   [id]="'submenu-' + item.path"
-                  class="mt-1 mb-2 ml-5 space-y-0.5 border-l border-white/20 pl-3"
+                  class="mt-1 mb-2 ml-5 space-y-0.5 border-l border-(--school-sidebar-ink)/20 pl-3"
                   [hidden]="!isMenuExpanded(item.path)"
                 >
                   @for (child of children; track child.path) {
                     <li>
                       <a
                         [routerLink]="[item.path, child.path]"
-                        routerLinkActive="bg-[#25537e] text-white font-semibold"
+                        routerLinkActive="bg-(--school-nav-active) font-semibold"
                         [routerLinkActiveOptions]="{ exact: true }"
                         #childRla="routerLinkActive"
                         [attr.aria-current]="childRla.isActive ? 'page' : null"
-                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/90 transition hover:bg-white/12 hover:text-white"
+                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition hover:bg-(--school-nav-active)"
                       >
                         <app-icon [name]="child.icon" class="size-4" />
                         {{ child.label }}
@@ -116,16 +132,16 @@
               } @else {
                 <a
                   [routerLink]="item.path"
-                  routerLinkActive="bg-[#25537e] text-white font-semibold"
+                  routerLinkActive="bg-(--school-nav-active) font-semibold"
                   #rla="routerLinkActive"
                   [attr.aria-current]="rla.isActive ? 'page' : null"
-                  class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/90 transition hover:bg-white/12 hover:text-white"
+                  class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition hover:bg-(--school-nav-active)"
                 >
                   <app-icon [name]="item.icon" class="size-[1.1rem]" />
                   {{ item.label }}
                   @if (rla.isActive) {
                     <span
-                      class="ml-auto size-1.5 rounded-full bg-blue-100"
+                      class="ml-auto size-1.5 rounded-full bg-(--school-sidebar-ink)"
                       aria-hidden="true"
                     ></span>
                   }
@@ -222,7 +238,7 @@
           aria-controls="user-menu"
         >
           <span
-            class="grid size-9 shrink-0 place-items-center rounded-full bg-[#002852] text-xs font-semibold text-white"
+            class="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-xs font-semibold text-white"
             aria-hidden="true"
             >{{ initials() }}</span
           >

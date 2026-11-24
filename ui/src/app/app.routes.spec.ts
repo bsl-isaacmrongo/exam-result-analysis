@@ -9,6 +9,7 @@ import { ResultsService } from './core/results/results.service';
 import { SchoolService } from './core/school/school.service';
 
 const SCHOOL = { code: 'bge', name: 'Braeburn Garden Estate', curricula: ['ib'], is_active: true };
+const BGR = { code: 'bgr', name: 'Braeburn School', curricula: ['ib'], is_active: true };
 
 describe('School settings navigation', () => {
   // Lazy chunks are slow to transform on first import; load them outside the per-test timeout.
@@ -32,8 +33,8 @@ describe('School settings navigation', () => {
         {
           provide: SchoolService,
           useValue: {
-            cached: vi.fn().mockReturnValue([SCHOOL]),
-            forCurriculum: vi.fn().mockResolvedValue([SCHOOL]),
+            cached: vi.fn().mockReturnValue([SCHOOL, BGR]),
+            forCurriculum: vi.fn().mockResolvedValue([SCHOOL, BGR]),
             listAll: vi.fn().mockResolvedValue([SCHOOL]),
           },
         },
@@ -90,6 +91,22 @@ describe('School settings navigation', () => {
     await harness.fixture.whenStable();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(submenu.hidden).toBe(true);
+  });
+
+  it('updates the dashboard colour and logo when switching schools or viewing all schools', async () => {
+    const harness = await RouterTestingHarness.create('/ib/bgr/overview');
+
+    const expectTheme = (primary: string, logo: string) => {
+      const sidebar = harness.routeNativeElement!.querySelector('#dashboard-sidebar')!;
+      expect(sidebar.parentElement!.style.getPropertyValue('--school-primary')).toBe(primary);
+      expect(sidebar.querySelector('a img')?.getAttribute('src')).toBe(logo);
+    };
+
+    expectTheme('#005ca9', '/images/logos/bgr/bgr1.svg');
+    await harness.navigateByUrl('/ib/bge/overview');
+    expectTheme('#fbbb16', '/images/logos/bge/bge-logo.png');
+    await harness.navigateByUrl('/ib/all/overview');
+    expectTheme('#002852', '/images/logos/group-logo-4.svg');
   });
 
   it('opens Schools from the sidebar and closes the mobile navigation', async () => {

@@ -1,6 +1,6 @@
 <div class="mx-auto max-w-[105rem] space-y-4">
   <!-- Heading -->
-  <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-linear-to-r from-white via-white to-blue-50/80 px-5 py-5 sm:px-6">
+  <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-linear-to-r from-white via-white to-(--school-primary)/8 px-5 py-5 sm:px-6">
     <div>
       <p class="text-xs font-semibold tracking-wide text-[#656e7d] uppercase">
         @if (sessionLabel()) {
@@ -8,7 +8,7 @@
         }
         {{ pathwayNames[pathway()] }}
       </p>
-      <h1 class="mt-1 text-3xl font-bold tracking-tight text-[#002852] sm:text-4xl">
+      <h1 class="mt-1 text-3xl font-bold tracking-tight text-brand sm:text-4xl">
         Results overview
       </h1>
       <p class="mt-1 text-sm text-[#656e7d]">Review exam performance, subject uptake and value added.</p>
@@ -135,9 +135,9 @@
     <!-- KPI cards -->
     <section class="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5" aria-label="Key indicators">
       @for (kpi of kpis(); track kpi.label) {
-        <article class="rounded-xl border border-blue-100 bg-linear-to-br from-blue-50/80 to-white p-4 even:border-slate-200 even:from-slate-100/80">
-          <h2 class="flex items-center gap-2 text-sm font-semibold text-[#002852]">
-            <span class="grid size-8 shrink-0 place-items-center rounded-full bg-white text-[#002852] ring-1 ring-blue-100">
+        <article class="rounded-xl border border-(--school-primary)/15 bg-linear-to-br from-(--school-primary)/8 to-white p-4 even:border-slate-200 even:from-slate-100/80">
+          <h2 class="flex items-center gap-2 text-sm font-semibold text-brand">
+            <span class="grid size-8 shrink-0 place-items-center rounded-full bg-white text-brand ring-1 ring-(--school-primary)/15">
               <app-icon name="overview" class="size-4" />
             </span>
             {{ kpi.label }}
@@ -360,7 +360,7 @@
 
       <div class="overflow-x-auto">
         <table class="w-full min-w-[820px] text-left text-sm">
-          <thead class="bg-slate-100/80 text-xs font-medium text-[#002852]">
+          <thead class="bg-slate-100/80 text-xs font-medium text-brand">
             <tr>
               <th scope="col" class="px-5 py-3">Subject</th>
               <th scope="col" class="px-3 py-3 text-right">Students</th>
@@ -375,7 +375,7 @@
           </thead>
           <tbody class="divide-y divide-slate-100">
             @for (m of matrix(); track m.row.key) {
-              <tr class="even:bg-slate-50/65 hover:bg-blue-50">
+              <tr class="even:bg-slate-50/65 hover:bg-(--school-primary)/8">
                 <th scope="row" class="px-5 py-3 font-medium text-slate-900">
                   <span class="flex items-center gap-2">
                     {{ m.row.label }}

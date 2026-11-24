@@ -1,0 +1,43 @@
+.startup {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  background: white;
+  color: #656e7d;
+  font-size: 0.875rem;
+}
+
+.navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
+  background: #0693e3;
+  opacity: 0;
+  transform-origin: left;
+  animation: navigation-progress 350ms 180ms ease-out both;
+}
+
+@keyframes navigation-progress {
+  from {
+    opacity: 0;
+    transform: scaleX(0.12);
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleX(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation-progress {
+    animation-duration: 0s;
+    transform: none;
+  }
+}

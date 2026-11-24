@@ -1,1 +1,12 @@
 <router-outlet />
+
+@if (navigation()) {
+  @if (lastNavigation()) {
+    <div class="navigation-progress" aria-hidden="true"></div>
+  } @else {
+    <div class="startup" role="status">
+      <img src="/images/logos/group-logo-4.svg" alt="Braeburn Group" width="192" height="60" />
+      <p>Loading Results Analysis…</p>
+    </div>
+  }
+}

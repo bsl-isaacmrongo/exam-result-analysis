@@ -60,6 +60,42 @@ const NAV_SECTIONS: readonly { title: string; items: readonly NavItem[] }[] = [
   },
 ];
 
+interface SchoolTheme {
+  primary: string;
+  brand: string;
+  sidebarInk: string;
+  logo: string;
+  logoBackground: string;
+  logoName: string;
+}
+
+const GROUP_THEME: SchoolTheme = {
+  primary: '#002852',
+  brand: '#002852',
+  sidebarInk: '#ffffff',
+  logo: '/images/logos/group-logo-4.svg',
+  logoBackground: '#ffffff',
+  logoName: 'Braeburn Group',
+};
+
+const SCHOOL_THEMES: Readonly<Partial<Record<string, SchoolTheme>>> = {
+  bgr: {
+    ...GROUP_THEME,
+    primary: '#005ca9',
+    brand: '#005ca9',
+    logo: '/images/logos/bgr/bgr1.svg',
+    logoName: 'Braeburn School',
+  },
+  bge: {
+    primary: '#fbbb16',
+    brand: '#755400',
+    sidebarInk: '#002852',
+    logo: '/images/logos/bge/bge-logo.png',
+    logoBackground: '#002852',
+    logoName: 'Braeburn Garden Estate',
+  },
+};
+
 /** Sidebar + top bar shell for one curriculum and school's analysis pages (`/:curriculum/:school/...`). */
 @Component({
   selector: 'app-dashboard-layout',
@@ -99,6 +135,11 @@ export class DashboardLayout {
     this.route.paramMap.pipe(map((params) => params.get('school') ?? '')),
     { initialValue: this.route.snapshot.paramMap.get('school') ?? '' },
   );
+
+  protected readonly theme = computed(() => {
+    const code = this.schoolCode();
+    return Object.hasOwn(SCHOOL_THEMES, code) ? (SCHOOL_THEMES[code] ?? GROUP_THEME) : GROUP_THEME;
+  });
 
   /** Display info for the current school; the guard has already loaded the list. */
   protected readonly school = computed(() => {

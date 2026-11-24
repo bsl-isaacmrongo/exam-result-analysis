@@ -39,5 +39,11 @@ body {
 }
 
 body {
-  @apply bg-slate-950 font-sans antialiased;
+  @apply bg-white font-sans antialiased;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+  animation-timing-function: ease-out;
 }
