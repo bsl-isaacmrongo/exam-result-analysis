@@ -21,7 +21,7 @@ const SCHOOL_THEMES: Readonly<Partial<Record<string, SchoolTheme>>> = {
     ...GROUP_THEME,
     primary: '#005ca9',
     brand: '#005ca9',
-    logo: '/images/logos/bgr/bgr1.svg',
+    logo: '/images/logos/bgr/bgr2.svg',
     logoName: 'Braeburn School',
   },
   bge: {
