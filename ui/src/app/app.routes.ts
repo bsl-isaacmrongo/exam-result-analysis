@@ -59,7 +59,13 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/dashboard/subjects/subjects').then((m) => m.Subjects),
           },
-          comingSoon('cohorts', 'Cohorts'),
+          {
+            path: 'cohorts',
+            title: 'Cohorts · Results Analysis',
+            data: { label: 'Cohorts' },
+            loadComponent: () =>
+              import('./features/dashboard/cohorts/cohorts').then((m) => m.Cohorts),
+          },
           {
             path: 'students',
             title: 'Student results · Results Analysis',

@@ -127,7 +127,12 @@ Admins can add schools in the UI under **Settings**, or from the CLI:
 python -m app.cli create-school bge --name "Braeburn Garden Estate" --curricula ib,igcse
 python -m app.cli update-school bge --curricula ib,igcse,a-level   # or --name, --disable, --enable
 python -m app.cli list-schools
+python -m app.cli remove-school bge
 ```
+
+`remove-school` permanently deletes the school and its imported CEM and IB data.
+Type the school code at the prompt to confirm, or pass `--yes` for non-interactive use.
+To hide a school while retaining its data, run `python -m app.cli update-school bge --disable`.
 
 ## Results imports and analysis
 

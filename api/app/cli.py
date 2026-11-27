@@ -9,6 +9,7 @@
     python -m app.cli create-school bge --name "Braeburn Garden Estate" --curricula ib,igcse
     python -m app.cli update-school bge --curricula ib,igcse,a-level   # or --name / --disable / --enable
     python -m app.cli list-schools
+    python -m app.cli remove-school bge                         # prompts before permanent deletion
 """
 
 import argparse
@@ -69,10 +70,15 @@ def main(argv: list[str] | None = None) -> int:
     state.add_argument("--disable", action="store_true")
     state.add_argument("--enable", action="store_true")
     sub.add_parser("list-schools")
+    remove_school = sub.add_parser(
+        "remove-school", help="permanently delete a school and its imported results"
+    )
+    remove_school.add_argument("code")
+    remove_school.add_argument("--yes", action="store_true", help="skip the confirmation prompt")
 
     args = parser.parse_args(argv)
 
-    if args.command in ("create-school", "update-school", "list-schools"):
+    if args.command in ("create-school", "update-school", "list-schools", "remove-school"):
         return _school_command(args)
 
     with SessionLocal() as db:
@@ -128,6 +134,27 @@ def _school_command(args: argparse.Namespace) -> int:
             for school in list_schools(db, include_inactive=True):
                 state = "" if school.is_active else " (disabled)"
                 print(f"{school.code:<20} {school.name}{state}  [{', '.join(school.curricula)}]")
+            return 0
+
+        if args.command == "remove-school":
+            school = find_school(db, args.code)
+            if school is None:
+                print(f"No school with code {args.code}", file=sys.stderr)
+                return 1
+            code, name = school.code, school.name
+            if not args.yes:
+                print(f"This permanently deletes {name} ({code}) and all its imported data.")
+                try:
+                    confirmed = input(f"Type {code} to confirm: ").strip() == code
+                except (EOFError, KeyboardInterrupt):
+                    confirmed = False
+                if not confirmed:
+                    print("School removal cancelled.", file=sys.stderr)
+                    return 1
+
+            db.delete(school)
+            db.commit()
+            print(f"Removed {code} - {name}")
             return 0
 
         try:

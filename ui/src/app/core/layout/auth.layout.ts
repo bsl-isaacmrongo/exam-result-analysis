@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { CURRICULA } from '../curriculum/curricula';
+
 /** Branded frame for signed-out pages. */
 @Component({
   selector: 'app-auth-layout',
@@ -11,7 +13,7 @@ import { RouterOutlet } from '@angular/router';
       class="grid min-h-dvh grid-rows-[auto_1fr] bg-white text-(--login-primary) [--login-primary:#002852] [--login-secondary:#656e7d] lg:grid-cols-[58%_42%] lg:grid-rows-1"
     >
       <div
-        class="relative isolate flex min-h-56 flex-col justify-start overflow-hidden bg-(--login-secondary) px-6 py-7 sm:min-h-64 sm:px-12 lg:px-[5vw] lg:py-[8vh] lg:[clip-path:polygon(0_0,100%_0,83%_100%,0_100%)]"
+        class="relative isolate flex min-h-56 flex-col overflow-hidden bg-(--login-secondary) px-6 py-7 sm:min-h-64 sm:px-12 lg:justify-center lg:px-[5vw] lg:py-[8vh] lg:[clip-path:polygon(0_0,100%_0,83%_100%,0_100%)]"
       >
         <div
           aria-hidden="true"
@@ -40,6 +42,17 @@ import { RouterOutlet } from '@angular/router';
           >
             Exam Results<br />Analysis
           </p>
+          <ul
+            class="mt-6 flex w-fit max-w-full items-center divide-x divide-white/45 text-sm font-semibold text-white sm:text-base lg:mt-8"
+            aria-label="Curricula"
+          >
+            @for (curriculum of curricula; track curriculum.slug) {
+              <li class="flex items-center gap-1.5 px-2.5 whitespace-nowrap first:pl-0 last:pr-0 sm:gap-2.5 sm:px-4">
+                <img [src]="curriculum.imageUrl" alt="" class="size-7 rounded-full object-cover sm:size-9" />
+                {{ curriculum.name }}
+              </li>
+            }
+          </ul>
         </div>
       </div>
 
@@ -53,4 +66,6 @@ import { RouterOutlet } from '@angular/router';
     </main>
   `,
 })
-export class AuthLayout {}
+export class AuthLayout {
+  protected readonly curricula = CURRICULA;
+}

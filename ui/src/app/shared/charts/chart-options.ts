@@ -432,3 +432,40 @@ export function subjectComparisonOption(
     })),
   };
 }
+
+/** A chronological cohort trend with gaps for unavailable outcomes. */
+export function cohortTrendOption(
+  labels: string[],
+  series: { name: string; values: (number | null)[] }[],
+  unit: string,
+): EChartsCoreOption {
+  return {
+    ...base(),
+    color: [COLOURS.dp, COLOURS.cp],
+    legend: { ...LEGEND, show: series.length > 1, type: 'scroll' },
+    grid: grid(true),
+    tooltip: {
+      ...TOOLTIP,
+      trigger: 'axis',
+      valueFormatter: (value: number | null) => value == null ? '–' : `${value.toFixed(1)}${unit}`,
+    },
+    xAxis: {
+      ...subjectAxis(labels),
+      axisLabel: { ...AXIS, hideOverlap: true, rotate: labels.length > 4 ? 35 : 0 },
+    },
+    yAxis: {
+      type: 'value',
+      ...(unit === '%' ? { min: 0, max: 100 } : {}),
+      axisLabel: { ...AXIS, formatter: `{value}${unit}` },
+      splitLine: SPLIT_LINE,
+    },
+    series: series.map(({ name, values }) => ({
+      name,
+      type: 'line',
+      symbol: 'circle',
+      symbolSize: 7,
+      connectNulls: false,
+      data: values,
+    })),
+  };
+}
