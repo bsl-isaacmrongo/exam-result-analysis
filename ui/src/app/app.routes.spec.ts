@@ -96,17 +96,20 @@ describe('School settings navigation', () => {
   it('updates the dashboard colour and logo when switching schools or viewing all schools', async () => {
     const harness = await RouterTestingHarness.create('/ib/bgr/overview');
 
-    const expectTheme = (primary: string, logo: string) => {
+    const expectTheme = (primary: string, logo: string, schoolLogo: string | null = logo) => {
       const sidebar = harness.routeNativeElement!.querySelector('#dashboard-sidebar')!;
       expect(sidebar.parentElement!.style.getPropertyValue('--school-primary')).toBe(primary);
       expect(sidebar.querySelector('a img')?.getAttribute('src')).toBe(logo);
+      const badge = sidebar.querySelector('app-school-badge')!;
+      expect(badge.querySelector('img')?.getAttribute('src') ?? null).toBe(schoolLogo);
+      if (!schoolLogo) expect(badge.querySelector('app-icon')).toBeTruthy();
     };
 
     expectTheme('#005ca9', '/images/logos/bgr/bgr1.svg');
     await harness.navigateByUrl('/ib/bge/overview');
     expectTheme('#fbbb16', '/images/logos/bge/bge-logo.png');
     await harness.navigateByUrl('/ib/all/overview');
-    expectTheme('#002852', '/images/logos/group-logo-4.svg');
+    expectTheme('#002852', '/images/logos/group-logo-4.svg', null);
   });
 
   it('opens Schools from the sidebar and closes the mobile navigation', async () => {

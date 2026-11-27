@@ -24,6 +24,8 @@ import { injectSignOut } from '../auth/sign-out';
 import { displayName, userInitials } from '../auth/user-display';
 import { findCurriculum } from '../curriculum/curricula';
 import { ALL_SCHOOLS } from '../school/school.models';
+import { SchoolBadge } from '../school/school-badge';
+import { GROUP_THEME, schoolTheme } from '../school/school-theme';
 import { SchoolPicker } from '../school/school-picker';
 import { SchoolService } from '../school/school.service';
 import { Icon, IconName } from '../../shared/ui/icon';
@@ -60,46 +62,10 @@ const NAV_SECTIONS: readonly { title: string; items: readonly NavItem[] }[] = [
   },
 ];
 
-interface SchoolTheme {
-  primary: string;
-  brand: string;
-  sidebarInk: string;
-  logo: string;
-  logoBackground: string;
-  logoName: string;
-}
-
-const GROUP_THEME: SchoolTheme = {
-  primary: '#002852',
-  brand: '#002852',
-  sidebarInk: '#ffffff',
-  logo: '/images/logos/group-logo-4.svg',
-  logoBackground: '#ffffff',
-  logoName: 'Braeburn Group',
-};
-
-const SCHOOL_THEMES: Readonly<Partial<Record<string, SchoolTheme>>> = {
-  bgr: {
-    ...GROUP_THEME,
-    primary: '#005ca9',
-    brand: '#005ca9',
-    logo: '/images/logos/bgr/bgr1.svg',
-    logoName: 'Braeburn School',
-  },
-  bge: {
-    primary: '#fbbb16',
-    brand: '#755400',
-    sidebarInk: '#002852',
-    logo: '/images/logos/bge/bge-logo.png',
-    logoBackground: '#002852',
-    logoName: 'Braeburn Garden Estate',
-  },
-};
-
 /** Sidebar + top bar shell for one curriculum and school's analysis pages (`/:curriculum/:school/...`). */
 @Component({
   selector: 'app-dashboard-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, SchoolPicker],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, SchoolPicker, SchoolBadge],
   templateUrl: './dashboard.layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -136,10 +102,7 @@ export class DashboardLayout {
     { initialValue: this.route.snapshot.paramMap.get('school') ?? '' },
   );
 
-  protected readonly theme = computed(() => {
-    const code = this.schoolCode();
-    return Object.hasOwn(SCHOOL_THEMES, code) ? (SCHOOL_THEMES[code] ?? GROUP_THEME) : GROUP_THEME;
-  });
+  protected readonly theme = computed(() => schoolTheme(this.schoolCode()) ?? GROUP_THEME);
 
   /** Display info for the current school; the guard has already loaded the list. */
   protected readonly school = computed(() => {
@@ -149,13 +112,12 @@ export class DashboardLayout {
     if (code === ALL_SCHOOLS) {
       const count = schools.length;
       return {
-        all: true,
         name: 'All schools',
         detail: `${count} ${count === 1 ? 'school' : 'schools'} combined`,
       };
     }
     const school = schools.find((s) => s.code === code);
-    return { all: false, name: school?.name ?? code.toUpperCase(), detail: code.toUpperCase() };
+    return { name: school?.name ?? code.toUpperCase(), detail: code.toUpperCase() };
   });
 
   /** `label` from the deepest active child route, for the breadcrumb. */

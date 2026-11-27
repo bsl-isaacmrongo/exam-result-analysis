@@ -1,0 +1,108 @@
+<div class="mx-auto max-w-[105rem] space-y-4">
+  <header class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-linear-to-r from-white via-white to-(--school-primary)/8 px-5 py-5 sm:px-6">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight text-brand sm:text-4xl">IB subject comparison</h1>
+      <p class="mt-1 text-sm text-slate-600">Compare actual grades with CEM predictions across exam sessions.</p>
+    </div>
+    @if (comparison()?.rows?.length) {
+      <app-analysis-toolbar
+        [sessions]="[]"
+        [session]="null"
+        [pathway]="pathway()"
+        (pathwayChange)="setPathway($event)"
+      />
+    }
+  </header>
+
+  @if (state().status === 'loading') {
+    <p class="flex items-center gap-2 py-16 text-sm text-slate-500" role="status">
+      <app-icon name="spinner" class="size-5 animate-spin" />
+      Loading subject results…
+    </p>
+  } @else if (state().status === 'error') {
+    <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-700" role="alert">
+      <app-icon name="warning" class="size-5 text-amber-500" />
+      Subject results couldn't be loaded.
+      <button type="button" class="font-semibold text-brand hover:underline" (click)="reload()">Try again</button>
+    </div>
+  } @else if (comparison(); as data) {
+    @if (!data.rows.length) {
+      <section class="mx-auto mt-6 max-w-lg rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+        <app-icon name="spreadsheet" class="mx-auto size-7 text-brand" />
+        <h2 class="mt-4 text-lg font-semibold">No IB results yet</h2>
+        <p class="mt-2 text-sm text-slate-500">Import final IB results and their CEM baselines to compare subject value added.</p>
+        <a routerLink="../imports" class="mt-6 inline-flex rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+          Go to data imports
+        </a>
+      </section>
+    } @else if (!data.columns.length) {
+      <p class="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+        No subject results are available for this programme.
+      </p>
+    } @else {
+      <section class="min-w-0 rounded-xl border border-slate-200 bg-white" aria-labelledby="subject-table-title">
+        <div class="px-5 py-4">
+          <h2 id="subject-table-title" class="text-base font-semibold">Value added by exam session</h2>
+          <p class="mt-1 text-sm text-slate-500">
+            Values show the average difference between actual and predicted grades.
+            A dash indicates unavailable value added.
+          </p>
+        </div>
+        <div class="overflow-x-auto rounded-b-xl" tabindex="0" role="region" aria-labelledby="subject-table-title">
+          <table class="w-full border-collapse text-sm">
+            <thead class="border-y border-slate-200 bg-slate-50 text-slate-600">
+              <tr>
+                <th scope="col" class="sticky left-0 bg-slate-50 px-5 py-3 text-left font-semibold whitespace-nowrap">
+                  Exam session
+                </th>
+                @for (column of data.columns; track column.key) {
+                  <th scope="col" class="px-4 py-3 text-center text-xs font-semibold whitespace-nowrap" [title]="column.subject_name">
+                    {{ column.label }}
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (row of data.rows; track row.id) {
+                <tr class="group even:bg-slate-50/70 hover:bg-slate-100">
+                  <th scope="row" class="sticky left-0 bg-white px-5 py-3 text-left font-medium whitespace-nowrap group-even:bg-[#f8fafc] group-hover:bg-slate-100">
+                    {{ row.label }}
+                  </th>
+                  @for (value of row.values; track $index) {
+                    @let valueTone = tone(value, data.threshold);
+                    <td class="px-4 py-3 text-center tabular-nums"
+                      [class.text-emerald-700]="valueTone === 'positive'"
+                      [class.text-rose-700]="valueTone === 'negative'"
+                      [class.text-slate-400]="value === null">
+                      {{ formatVa(value) }}
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="min-w-0 rounded-xl border border-slate-200 bg-white px-5 py-4" aria-labelledby="subject-chart-title">
+        <h2 id="subject-chart-title" class="text-base font-semibold">Value added across subjects</h2>
+        @if (data.chart; as chart) {
+          <p class="mt-1 text-sm text-slate-500">Bars show the latest session with value-added data. Select a session in the legend to show or hide it.</p>
+          <div class="mt-4 overflow-x-auto" tabindex="0" role="region" aria-labelledby="subject-chart-title">
+            <app-chart
+              [options]="chart"
+              [style.min-width.px]="data.chartWidth"
+              label="Chart comparing IB subject value added by exam session"
+              height="24rem"
+            />
+          </div>
+        } @else {
+          <p class="mt-2 text-sm text-slate-500">
+            No matched CEM predictions are available for these subjects.
+            <a routerLink="../imports" class="font-semibold text-brand underline">Review data imports</a>
+          </p>
+        }
+      </section>
+    }
+  }
+</div>

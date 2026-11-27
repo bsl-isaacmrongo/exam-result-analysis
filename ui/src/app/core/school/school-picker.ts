@@ -13,6 +13,7 @@ import { Router } from '@angular/router';
 import { Icon } from '../../shared/ui/icon';
 import { Curriculum } from '../curriculum/curricula';
 import { ALL_SCHOOLS, School } from './school.models';
+import { SchoolBadge } from './school-badge';
 import { SchoolService } from './school.service';
 
 /**
@@ -21,7 +22,7 @@ import { SchoolService } from './school.service';
  */
 @Component({
   selector: 'app-school-picker',
-  imports: [NgTemplateOutlet, Icon],
+  imports: [NgTemplateOutlet, Icon, SchoolBadge],
   templateUrl: './school-picker.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

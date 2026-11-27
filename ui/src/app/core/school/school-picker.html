@@ -71,7 +71,6 @@
                   option;
                   context: {
                     code: allSchools,
-                    icon: 'all-schools',
                     title: 'All schools',
                     subtitle:
                       'Combined results across ' +
@@ -88,7 +87,6 @@
                     option;
                     context: {
                       code: s.code,
-                      icon: 'school',
                       title: s.name,
                       subtitle: s.code.toUpperCase(),
                     }
@@ -123,7 +121,7 @@
   </form>
 </dialog>
 
-<ng-template #option let-code="code" let-icon="icon" let-title="title" let-subtitle="subtitle">
+<ng-template #option let-code="code" let-title="title" let-subtitle="subtitle">
   <label
     class="flex cursor-pointer items-center gap-3.5 rounded-xl border px-4 py-3 transition has-focus-visible:ring-4 has-focus-visible:ring-brand/20"
     [class]="
@@ -140,13 +138,11 @@
       [checked]="selected() === code"
       (change)="selected.set(code)"
     />
-    <span
-      class="grid size-9 shrink-0 place-items-center rounded-full"
+    <app-school-badge
+      [code]="code"
+      class="size-9 rounded-full"
       [class]="selected() === code ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600'"
-      aria-hidden="true"
-    >
-      <app-icon [name]="icon" class="size-[1.1rem]" />
-    </span>
+    />
     <span class="min-w-0 flex-1 leading-tight">
       <span class="block truncate text-sm font-semibold">{{ title }}</span>
       <span class="mt-0.5 block truncate text-xs text-slate-500">{{ subtitle }}</span>

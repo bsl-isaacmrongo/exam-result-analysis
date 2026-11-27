@@ -400,3 +400,35 @@ export function scatterOption(points: ScatterPoint[], pathway: 'dp' | 'cp', tren
     series,
   };
 }
+
+/** Compare subject value added across exam sessions, most recent first. */
+export function subjectComparisonOption(
+  labels: string[],
+  sessions: { label: string; values: (number | null)[] }[],
+): EChartsCoreOption {
+  return {
+    ...base(),
+    color: ['#020381', '#0693e3', '#b45309', '#059669', '#be185d', '#7c3aed', '#475569'],
+    legend: { ...LEGEND, type: 'scroll', left: 12, right: 12 },
+    grid: { ...grid(true), bottom: 12 },
+    tooltip: {
+      ...TOOLTIP,
+      trigger: 'axis',
+      renderMode: 'richText',
+      valueFormatter: (value: number | null) => va(value),
+    },
+    xAxis: {
+      ...subjectAxis(labels),
+      axisLabel: { ...AXIS, rotate: 45, interval: 0 },
+    },
+    yAxis: { type: 'value', axisLabel: AXIS, splitLine: SPLIT_LINE },
+    series: sessions.map(({ label, values }, index) => ({
+      name: label,
+      type: index === 0 ? 'bar' : 'line',
+      data: values,
+      ...(index === 0
+        ? { barMaxWidth: 22 }
+        : { connectNulls: false, symbol: 'circle', symbolSize: 5 }),
+    })),
+  };
+}

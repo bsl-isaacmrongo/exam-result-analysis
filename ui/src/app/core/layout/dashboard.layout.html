@@ -57,12 +57,10 @@
       aria-haspopup="dialog"
       (click)="changeSchool()"
     >
-      <span
-        class="grid size-9 shrink-0 place-items-center rounded-lg bg-(--school-sidebar-ink)/12"
-        aria-hidden="true"
-      >
-        <app-icon [name]="school().all ? 'all-schools' : 'school'" class="size-[1.1rem]" />
-      </span>
+      <app-school-badge
+        [code]="schoolCode()"
+        class="size-9 rounded-lg bg-(--school-sidebar-ink)/12"
+      />
       <span class="min-w-0 flex-1 leading-tight">
         <span class="block truncate text-sm font-semibold">{{ school().name }}</span>
         <span class="block truncate text-xs text-(--school-sidebar-ink)/85">{{
