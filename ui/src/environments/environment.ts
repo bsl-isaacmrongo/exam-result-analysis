@@ -5,5 +5,5 @@
 
 export const environment = {
   production: true,
-  apiUrl: '/analytics/api'
+  apiBaseUrl: '/analytics/api'
 };
