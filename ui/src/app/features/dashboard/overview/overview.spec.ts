@@ -85,6 +85,23 @@ describe('Overview', () => {
     expect(el.textContent).toContain('female students averaged');
   });
 
+  it('shows the percentage and count for each grade in cards', async () => {
+    const response = sampleResponse();
+    response.analysis!.students[0].average_grade = 6.6;
+    response.analysis!.students[1].average_grade = 6.4;
+    const harness = await render(response, '/ib/bge/overview?pathway=dp');
+    const cards = harness.routeNativeElement!.querySelectorAll(
+      '[aria-label="Percentage of each grade"] article',
+    );
+
+    expect(cards).toHaveLength(7);
+    expect(harness.routeNativeElement!.textContent).toContain(
+      'Pupils grouped by rounded average subject grade · Diploma (DP) (2 pupils)',
+    );
+    expect(cards[0].textContent?.replace(/\s+/g, ' ').trim()).toContain('Grade 7 50.0% 1 pupil');
+    expect(cards[1].textContent?.replace(/\s+/g, ' ').trim()).toContain('Grade 6 50.0% 1 pupil');
+  });
+
   it('switches programme and session through the query string', async () => {
     const harness = await render(sampleResponse());
     const el = harness.routeNativeElement!;

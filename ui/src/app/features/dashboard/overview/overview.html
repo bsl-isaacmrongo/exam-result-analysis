@@ -184,6 +184,34 @@
       }
     </section>
 
+    @let gradeStats = gradeBreakdown();
+    <section aria-label="Percentage of each grade">
+      <div class="mb-3">
+        <h2 class="text-base font-semibold text-slate-900">Percent of pupils per grade</h2>
+        <p class="mt-0.5 text-sm text-slate-500">
+          Pupils grouped by rounded average subject grade · {{ pathwayNames[pathway()] }} ({{
+            gradeStats.total
+          }}
+          pupils)
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
+        @for (item of gradeStats.grades; track item.grade) {
+          <article
+            class="rounded-xl border border-(--school-primary)/15 bg-linear-to-br from-(--school-primary)/8 to-white p-4"
+          >
+            <h3 class="text-sm font-semibold text-brand">Grade {{ item.grade }}</h3>
+            <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+              {{ item.percent | number: '1.1-1' }}%
+            </p>
+            <p class="mt-1 text-xs text-[#656e7d]">
+              {{ item.count }} {{ item.count === 1 ? 'pupil' : 'pupils' }}
+            </p>
+          </article>
+        }
+      </div>
+    </section>
+
     <!-- Grade distribution + scatter -->
     <section class="grid gap-4 xl:grid-cols-5">
       <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-3">

@@ -182,6 +182,30 @@ export class Overview {
   protected readonly hasCem = computed(() => !!this.state.response()?.sources.cem.length);
   protected readonly threshold = computed(() => this.analysis()?.va_threshold ?? 1);
   protected readonly summary = computed(() => this.analysis()?.summary[this.pathway()] ?? null);
+  protected readonly gradeBreakdown = computed(() => {
+    const pathway = this.pathway();
+    const counts = Array<number>(7).fill(0);
+    for (const student of this.analysis()?.students ?? []) {
+      if (
+        !student.in_cohort ||
+        (pathway !== 'combined' && student.pathway !== pathway.toUpperCase()) ||
+        student.average_grade == null
+      ) {
+        continue;
+      }
+      const grade = Math.round(student.average_grade);
+      if (grade >= 1 && grade <= 7) counts[grade - 1]++;
+    }
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    return {
+      total,
+      grades: Array.from({ length: 7 }, (_, index) => {
+        const grade = 7 - index;
+        const count = counts[grade - 1];
+        return { grade, count, percent: total ? (count / total) * 100 : 0 };
+      }),
+    };
+  });
   protected readonly kpis = computed(() => {
     const analysis = this.analysis();
     return analysis ? buildKpis(analysis, this.pathway()) : [];
