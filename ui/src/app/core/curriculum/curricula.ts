@@ -16,7 +16,7 @@ export const CURRICULA: readonly Curriculum[] = [
   {
     slug: 'ib',
     name: 'IB',
-    imageUrl: '/images/ib.png',
+    imageUrl: 'images/ib.png',
     programmes: 'Diploma & Career-related',
     description: 'Diploma Programme and Career-related Programme results.',
     available: true,
@@ -28,7 +28,7 @@ export const CURRICULA: readonly Curriculum[] = [
   {
     slug: 'igcse',
     name: 'IGCSE',
-    imageUrl: '/images/igcse.png',
+    imageUrl: 'images/igcse.png',
     programmes: 'Cambridge IGCSE',
     description: 'Subject grades and cohort comparisons.',
     available: false,
@@ -37,7 +37,7 @@ export const CURRICULA: readonly Curriculum[] = [
   {
     slug: 'a-level',
     name: 'A-Level',
-    imageUrl: '/images/a-level.webp',
+    imageUrl: 'images/a-level.webp',
     programmes: 'Cambridge A-Level',
     description: 'Subject grades and cohort comparisons.',
     available: false,

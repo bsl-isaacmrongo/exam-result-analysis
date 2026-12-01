@@ -31,7 +31,7 @@ import { CURRICULA } from '../curriculum/curricula';
         </div>
 
         <img
-          src="/images/logos/group-logo-4.svg"
+          src="images/logos/group-logo-4.svg"
           alt="Braeburn Group"
           class="h-auto w-48 max-w-full self-start rounded-lg bg-white px-3 py-2 lg:w-64 lg:px-4 lg:py-3"
         />

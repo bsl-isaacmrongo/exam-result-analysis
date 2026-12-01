@@ -105,11 +105,11 @@ describe('School settings navigation', () => {
       if (!schoolLogo) expect(badge.querySelector('app-icon')).toBeTruthy();
     };
 
-    expectTheme('#005ca9', '/images/logos/bgr/bgr1.svg');
+    expectTheme('#005ca9', 'images/logos/bgr/bgr1.svg');
     await harness.navigateByUrl('/ib/bge/overview');
-    expectTheme('#fbbb16', '/images/logos/bge/bge-logo.png');
+    expectTheme('#fbbb16', 'images/logos/bge/bge-logo.png');
     await harness.navigateByUrl('/ib/all/overview');
-    expectTheme('#002852', '/images/logos/group-logo-4.svg', null);
+    expectTheme('#002852', 'images/logos/group-logo-4.svg', null);
   });
 
   it('opens Schools from the sidebar and closes the mobile navigation', async () => {
