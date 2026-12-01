@@ -2,6 +2,7 @@ import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { API_BASE_URL } from '../api/api-config';
 import { AuthService, authErrorMessage, googleSsoErrorMessage } from './auth.service';
 
 const USER = { id: 1, email: 'staff@example.org', name: 'Staff', role: 'user' };
@@ -80,6 +81,15 @@ describe('Google SSO', () => {
     expect(service.googleLoginUrl('/reports?year=2026')).toBe(
       'http://localhost:8000/api/auth/google/login?return_url=%2Freports%3Fyear%3D2026',
     );
+  });
+
+  it('uses the same-origin API when the production base URL is empty', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), { provide: API_BASE_URL, useValue: '' }],
+    });
+    const service = TestBed.inject(AuthService);
+
+    expect(service.googleLoginUrl('/')).toBe('/api/auth/google/login?return_url=%2F');
   });
 
   it('maps known error codes and never echoes unknown ones', () => {
