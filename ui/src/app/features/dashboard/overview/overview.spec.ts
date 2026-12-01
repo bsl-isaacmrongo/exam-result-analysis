@@ -95,7 +95,7 @@ describe('Overview', () => {
     );
 
     expect(cards).toHaveLength(7);
-    expect(harness.routeNativeElement!.textContent).toContain(
+    expect(harness.routeNativeElement!.textContent?.replace(/\s+/g, ' ')).toContain(
       'Pupils grouped by rounded average subject grade · Diploma (DP) (2 pupils)',
     );
     expect(cards[0].textContent?.replace(/\s+/g, ' ').trim()).toContain('Grade 7 50.0% 1 pupil');
