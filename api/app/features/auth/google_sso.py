@@ -30,10 +30,13 @@ TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token"
 SCOPES = "openid email profile"
 
 FLOW_COOKIE = "bsl_google_flow"
-FLOW_COOKIE_PATH = "/api/auth/google"
 FLOW_TTL_SECONDS = 600
 TOKEN_TIMEOUT_SECONDS = 10
 MAX_RETURN_PATH_LENGTH = 2048
+
+
+def flow_cookie_path() -> str:
+    return f"{settings.api_base_path_prefix}/api/auth/google"
 
 
 class GoogleSSOError(Exception):
@@ -152,7 +155,7 @@ def set_flow_cookie(response: Response, flow: GoogleFlow) -> None:
         FLOW_COOKIE,
         flow.to_cookie(),
         max_age=FLOW_TTL_SECONDS,
-        path=FLOW_COOKIE_PATH,
+        path=flow_cookie_path(),
         secure=settings.cookie_secure,
         httponly=True,
         # Lax (not Strict) is required: the callback is a top-level
@@ -164,7 +167,7 @@ def set_flow_cookie(response: Response, flow: GoogleFlow) -> None:
 def clear_flow_cookie(response: Response) -> None:
     response.delete_cookie(
         FLOW_COOKIE,
-        path=FLOW_COOKIE_PATH,
+        path=flow_cookie_path(),
         secure=settings.cookie_secure,
         httponly=True,
         samesite="lax",

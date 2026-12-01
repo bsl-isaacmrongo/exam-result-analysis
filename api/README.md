@@ -95,18 +95,23 @@ Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` and
 email + password) until all of them are set.
 
 For the production UI at `https://engage.braeburn.com/analytics`, with the API
-reverse-proxied at the same host's `/api`, set the API deployment environment to:
+exposed at `https://engage.braeburn.com/analytics/api`, set the API deployment
+environment to:
 
 ```env
 UI_BASE_URL=https://engage.braeburn.com/analytics
-GOOGLE_REDIRECT_URI=https://engage.braeburn.com/api/auth/google/callback
+API_BASE_PATH=/analytics
+GOOGLE_REDIRECT_URI=https://engage.braeburn.com/analytics/api/auth/google/callback
 CORS_ORIGINS=https://engage.braeburn.com
 ```
 
-Add the exact `GOOGLE_REDIRECT_URI` above to the OAuth client's authorized
-redirect URIs, then restart/roll out the API. The UI production build must use
-an empty `apiBaseUrl` for this same-origin `/api` route; its `/analytics/` base
-path is only for serving the SPA.
+Configure the reverse proxy to strip `/analytics` when forwarding
+`/analytics/api/*` to FastAPI, which serves `/api/*`. Add the exact
+`GOOGLE_REDIRECT_URI` above to the OAuth client's authorized redirect URIs,
+then restart/roll out the API. `API_BASE_PATH` also scopes the temporary Google
+flow cookie so the browser sends it to the prefixed callback URL. The UI
+production build uses `/analytics` as its API base prefix, producing
+`/analytics/api/*` requests.
 
 ### Managing users
 

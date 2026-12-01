@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     # SPA (Google SSO). No trailing slash.
     ui_base_url: str = "http://localhost:4200"
 
+    # External path prefix before the API's /api routes, e.g. /analytics.
+    # The reverse proxy strips this prefix before forwarding to FastAPI.
+    api_base_path: str = ""
+
     # Google SSO (OpenID Connect authorization-code flow with PKCE).
     # Create an OAuth "Web application" client and register
     # GOOGLE_REDIRECT_URI under "Authorized redirect URIs".
@@ -74,6 +78,11 @@ class Settings(BaseSettings):
     @property
     def ui_base(self) -> str:
         return self.ui_base_url.rstrip("/")
+
+    @property
+    def api_base_path_prefix(self) -> str:
+        path = self.api_base_path.strip("/")
+        return f"/{path}" if path else ""
 
     @property
     def cors_origin_list(self) -> list[str]:

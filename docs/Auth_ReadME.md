@@ -103,7 +103,9 @@ API     ──► 303 to UI_BASE_URL + return path   (or /login?error=<code>)
 - The return path must be a local path. External URLs such as `//evil.com`
   and a return to `/login` both become `/`.
 - These values go into the `bsl_google_flow` cookie: `HttpOnly`,
-  `SameSite=Lax`, scoped to `/api/auth/google`, valid for 10 minutes.
+  `SameSite=Lax`, scoped to `/api/auth/google` locally and to
+  `<API_BASE_PATH>/api/auth/google` when a public path prefix is configured,
+  valid for 10 minutes.
 - The handler then redirects (**303**) to Google with the PKCE challenge
   (`S256`), `prompt=select_account` and an `hd` hint if exactly one domain is
   allowed.

@@ -459,6 +459,14 @@ class GoogleSSOTests(AuthTestCase):
         self.assertIn("SameSite=lax", set_cookie)
         self.assertIn("Path=/api/auth/google", set_cookie)
 
+    def test_google_flow_cookie_includes_external_api_prefix(self) -> None:
+        from app.config import settings
+
+        with patch.object(settings, "api_base_path", "/analytics"):
+            response, _, _ = self.start()
+
+        self.assertIn("Path=/analytics/api/auth/google", response.headers["set-cookie"])
+
     def test_login_when_not_configured_bounces_to_ui(self) -> None:
         with patch("app.config.settings.google_client_secret", None):
             response = self.client.get(

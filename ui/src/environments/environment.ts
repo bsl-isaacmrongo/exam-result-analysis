@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  // The SPA is hosted at /analytics; the reverse proxy exposes FastAPI at /api.
-  apiBaseUrl: '',
+  // API_BASE_URL is the prefix before the API's /api routes.
+  apiBaseUrl: '/analytics',
 };
