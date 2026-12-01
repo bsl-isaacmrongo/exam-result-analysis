@@ -83,13 +83,15 @@ describe('Google SSO', () => {
     );
   });
 
-  it('uses the same-origin API when the production base URL is empty', () => {
+  it('uses the prefixed API path in production', () => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), { provide: API_BASE_URL, useValue: '' }],
+      providers: [provideHttpClient(), { provide: API_BASE_URL, useValue: '/analytics' }],
     });
     const service = TestBed.inject(AuthService);
 
-    expect(service.googleLoginUrl('/')).toBe('/api/auth/google/login?return_url=%2F');
+    expect(service.googleLoginUrl('/')).toBe(
+      '/analytics/api/auth/google/login?return_url=%2F',
+    );
   });
 
   it('maps known error codes and never echoes unknown ones', () => {
