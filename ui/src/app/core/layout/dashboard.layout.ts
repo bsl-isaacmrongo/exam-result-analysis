@@ -52,6 +52,7 @@ const NAV_SECTIONS: readonly { title: string; items: readonly NavItem[] }[] = [
     title: 'Manage',
     items: [
       { path: 'imports', label: 'Data imports', icon: 'imports' },
+      { path: 'team-access', label: 'Team & Access', icon: 'users' },
       {
         path: 'settings',
         label: 'Settings',

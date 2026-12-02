@@ -81,6 +81,13 @@ export const routes: Routes = [
             loadComponent: () => import('./features/imports/imports').then((m) => m.Imports),
           },
           {
+            path: 'team-access',
+            title: 'Team & Access · Results Analysis',
+            data: { label: 'Team & Access' },
+            loadComponent: () =>
+              import('./features/settings/team-access').then((m) => m.TeamAccess),
+          },
+          {
             path: 'settings',
             data: { label: 'Settings' },
             children: [

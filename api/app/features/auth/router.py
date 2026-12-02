@@ -2,10 +2,11 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import RedirectResponse
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user, require_roles
 from app.core.middleware import set_csrf_cookie
 from app.core.sessions import (
     SESSION_COOKIE,
@@ -13,6 +14,7 @@ from app.core.sessions import (
     create_session,
     resolve_session,
     revoke_session,
+    revoke_all_sessions,
     set_session_cookie,
 )
 from app.database import get_db
@@ -20,6 +22,8 @@ from app.features.auth import google_sso
 from app.features.auth.schemas import (
     AuthOptionsResponse,
     PasswordLoginRequest,
+    TeamUserResponse,
+    TeamUserUpdate,
     UserResponse,
 )
 from app.features.auth.service import (
@@ -48,6 +52,83 @@ def _start_session(
 def auth_options() -> AuthOptionsResponse:
     """Public login-page config."""
     return AuthOptionsResponse(google_enabled=settings.google_sso_enabled)
+
+
+@router.get("/users", response_model=list[TeamUserResponse])
+def list_users(
+    _current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[User]:
+    """List platform users for signed-in staff."""
+    return list(db.scalars(select(User).order_by(User.email)).all())
+
+
+@router.patch(
+    "/users/{user_id}",
+    response_model=TeamUserResponse,
+    dependencies=[Depends(require_roles("admin"))],
+)
+def update_user_access(
+    user_id: int,
+    payload: TeamUserUpdate,
+    db: Session = Depends(get_db),
+) -> User:
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes or any(value is None for value in changes.values()):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Provide a role or active status to update",
+        )
+
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    leaving_active_admin = (
+        user.is_active
+        and user.role == "admin"
+        and (
+            changes.get("role", user.role) != "admin"
+            or changes.get("is_active", user.is_active) is False
+        )
+    )
+    if leaving_active_admin:
+        active_admins = db.scalar(
+            select(func.count(User.id)).where(
+                User.role == "admin",
+                User.is_active.is_(True),
+            )
+        )
+        if active_admins == 1:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="At least one active administrator must remain",
+            )
+
+    for field, value in changes.items():
+        setattr(user, field, value)
+    if changes.get("is_active") is False:
+        revoke_all_sessions(db, user)
+    else:
+        db.commit()
+    db.refresh(user)
+    return user
+
+
+@router.post(
+    "/users/{user_id}/unlock",
+    response_model=TeamUserResponse,
+    dependencies=[Depends(require_roles("admin"))],
+)
+def unlock_user(user_id: int, db: Session = Depends(get_db)) -> User:
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    user.failed_login_attempts = 0
+    user.locked_until = None
+    db.commit()
+    db.refresh(user)
+    return user
 
 
 @router.post("/login", response_model=UserResponse)

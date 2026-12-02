@@ -149,6 +149,107 @@ class PasswordLoginTests(AuthTestCase):
         self.assertIsNotNone(user.last_login_at)
 
 
+class TeamAccessTests(AuthTestCase):
+    def sign_in(self, email: str, role: str) -> User:
+        user = self.add_user(
+            email=email,
+            name=f"{role.title()} User",
+            role=role,
+            password_hash=hash_password(PASSWORD),
+        )
+        response = self.client.post(
+            "/api/auth/login",
+            json={"email": email, "password": PASSWORD},
+            headers=self.csrf(),
+        )
+        self.assertEqual(response.status_code, 200)
+        return user
+
+    def test_signed_in_users_can_list_accounts(self) -> None:
+        self.sign_in("viewer@example.org", "user")
+        self.add_user(
+            email="another@example.org",
+            name="Another Staff",
+            role="user",
+            last_login_at=utcnow(),
+        )
+
+        response = self.client.get("/api/auth/users")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [user["email"] for user in response.json()],
+            ["another@example.org", "viewer@example.org"],
+        )
+        self.assertIn("last_login_at", response.json()[0])
+        self.assertNotIn("password_hash", response.json()[0])
+
+    def test_only_admins_can_change_access_or_unlock_users(self) -> None:
+        self.sign_in("viewer@example.org", "user")
+        target = self.add_user(email="target@example.org", role="user")
+        headers = self.csrf()
+
+        update = self.client.patch(
+            f"/api/auth/users/{target.id}",
+            json={"role": "admin"},
+            headers=headers,
+        )
+        unlock = self.client.post(
+            f"/api/auth/users/{target.id}/unlock",
+            headers=headers,
+        )
+
+        self.assertEqual(update.status_code, 403)
+        self.assertEqual(unlock.status_code, 403)
+
+    def test_admin_can_change_role_disable_and_unlock_accounts(self) -> None:
+        self.sign_in("admin@example.org", "admin")
+        target = self.add_user(
+            email="target@example.org",
+            role="user",
+            failed_login_attempts=3,
+            locked_until=utcnow() + timedelta(minutes=5),
+        )
+        headers = self.csrf()
+
+        role = self.client.patch(
+            f"/api/auth/users/{target.id}",
+            json={"role": "admin"},
+            headers=headers,
+        )
+        disabled = self.client.patch(
+            f"/api/auth/users/{target.id}",
+            json={"is_active": False},
+            headers=headers,
+        )
+        unlocked = self.client.post(
+            f"/api/auth/users/{target.id}/unlock",
+            headers=headers,
+        )
+
+        self.assertEqual(role.json()["role"], "admin")
+        self.assertFalse(disabled.json()["is_active"])
+        self.assertEqual(unlocked.json()["failed_login_attempts"], 0)
+        self.assertIsNone(unlocked.json()["locked_until"])
+
+    def test_last_active_admin_cannot_be_disabled_or_demoted(self) -> None:
+        admin = self.sign_in("admin@example.org", "admin")
+
+        disabled = self.client.patch(
+            f"/api/auth/users/{admin.id}",
+            json={"is_active": False},
+            headers=self.csrf(),
+        )
+        demoted = self.client.patch(
+            f"/api/auth/users/{admin.id}",
+            json={"role": "user"},
+            headers=self.csrf(),
+        )
+
+        self.assertEqual(disabled.status_code, 409)
+        self.assertEqual(demoted.status_code, 409)
+
+
 class CsrfTests(AuthTestCase):
     def test_post_without_csrf_header_is_rejected(self) -> None:
         self.add_user(password_hash=hash_password(PASSWORD))

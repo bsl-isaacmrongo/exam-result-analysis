@@ -1,3 +1,6 @@
+from datetime import datetime
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.security import PASSWORD_MAX_LENGTH
@@ -22,3 +25,15 @@ class UserResponse(BaseModel):
     email: str
     name: str | None
     role: str
+
+
+class TeamUserResponse(UserResponse):
+    is_active: bool
+    failed_login_attempts: int
+    locked_until: datetime | None
+    last_login_at: datetime | None
+
+
+class TeamUserUpdate(BaseModel):
+    role: Literal["admin", "user"] | None = None
+    is_active: bool | None = None

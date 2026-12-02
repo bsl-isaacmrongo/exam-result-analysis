@@ -41,6 +41,11 @@ python -m app.cli enable-user jane@school.org
 python -m app.cli unlock-user jane@school.org
 ```
 
+The **Team & Access** page lists platform users for signed-in staff. Its action
+column is temporarily hidden in the UI; the API restricts role changes, account
+activation and unlock operations to admins. Disabling an account revokes its
+active sessions.
+
 ## 2. CSRF protection on every request
 
 [`middleware.py`](../api/app/core/middleware.py) uses the **double-submit
@@ -201,14 +206,17 @@ def summary(user: User = Depends(require_roles("admin", "teacher"))):
 | GET    | `/api/auth/google/callback`  | Google redirect target; starts a session and redirects to the UI        |
 | GET    | `/api/auth/me`               | Current user, or **401**. The UI uses this to check whether someone is signed in. |
 | POST   | `/api/auth/logout`           | Needs the CSRF header. Safe to call repeatedly: revokes the session if one is live, clears the session cookie, and rotates the CSRF token. |
+| GET    | `/api/auth/users`            | Signed-in staff: list platform users, access status and last login       |
+| PATCH  | `/api/auth/users/{id}`       | Admin: change role or enable/disable an account                          |
+| POST   | `/api/auth/users/{id}/unlock`| Admin: clear a sign-in lock                                               |
 
 ## What's not finished yet
 
-- **Only `/api/auth/me` is protected right now.** `main.py` only mounts the
+- **The results-data APIs are still incomplete.** `main.py` only mounts the
   auth router. The uploads router isn't mounted, and it imports
-  `app.models.upload`, which doesn't exist. `require_roles` exists but nothing
-  uses it yet, so the data endpoints will need these dependencies once they're
-  added.
+  `app.models.upload`, which doesn't exist. The auth router protects account
+  listing and administrator-only account changes; the results endpoints will
+  need their own authentication and role dependencies when added.
 - **A 429 reveals that an account exists.** A locked account gets 429 while an
   unknown email gets 401.
 - **Brute-force protection is per account only.** Nothing limits attempts by

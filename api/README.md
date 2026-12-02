@@ -83,6 +83,9 @@ the same host (e.g. `https://results.school.org` and
 | GET    | `/api/auth/google/callback` | Google redirect target: session → UI     |
 | POST   | `/api/auth/logout`  | Revokes session, clears cookie (idempotent)      |
 | GET    | `/api/auth/me`      | Current user, 401 if not signed in              |
+| GET    | `/api/auth/users` | Signed-in staff: list platform users |
+| PATCH  | `/api/auth/users/{id}` | Admin: change role or enable/disable an account |
+| POST   | `/api/auth/users/{id}/unlock` | Admin: clear failed-login lock |
 
 ### Google Cloud console
 
@@ -127,6 +130,12 @@ python -m app.cli disable-user john@school.org         # also signs out all sess
 
 Passwords must be at least 12 characters.
 
+The **Team & Access** page lists every account for signed-in staff. Its action
+column is temporarily hidden in the UI; the API restricts role changes, account
+activation and unlock operations to admins. Disabling an account revokes its
+active sessions, and the final active administrator cannot be disabled or
+demoted.
+
 ## Schools
 
 A school has a `code` (lowercase slug used in dashboard URLs such as
@@ -147,6 +156,11 @@ python -m app.cli create-school bge --name "Braeburn Garden Estate" --curricula 
 python -m app.cli update-school bge --curricula ib,igcse,a-level   # or --name, --disable, --enable
 python -m app.cli list-schools
 python -m app.cli remove-school bge
+
+For 
+Login to the db
+sudo docker compose exec db psql -U bsl-results-analysis -d bsl-results-analysis
+sudo docker compose exec api python -m app.cli create-school bge --name "Braeburn Garden Estate" --curricula ib,igcse
 ```
 
 `remove-school` permanently deletes the school and its imported CEM and IB data.
