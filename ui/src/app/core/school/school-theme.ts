@@ -2,6 +2,7 @@ interface SchoolTheme {
   primary: string;
   brand: string;
   sidebarInk: string;
+  sidebarBackground: string;
   logo: string;
   logoBackground: string;
   logoName: string;
@@ -12,6 +13,7 @@ export const GROUP_THEME: SchoolTheme = {
   primary: '#002852',
   brand: '#002852',
   sidebarInk: '#ffffff',
+  sidebarBackground: 'images/bg-sidebar.jpg',
   logo: 'images/logos/group-logo-4.svg',
   logoBackground: '#ffffff',
   logoName: 'Braeburn Group',
@@ -32,15 +34,18 @@ const SCHOOL_THEMES: Readonly<Partial<Record<string, SchoolTheme>>> = {
     logoName: 'Braeburn School',
   },
   bge: {
+    ...GROUP_THEME,
     primary: '#fbbb16',
     brand: '#755400',
     sidebarInk: '#002852',
     logo: 'images/logos/bge/bge-logo.png',
+    sidebarBackground: 'images/logos/bge/bge-sidebar.webp',
     logoBackground: '#002852',
     logoName: 'Braeburn Garden Estate',
   },
   bmis: {
     ...GROUP_THEME,
+    logo: 'images/logos/bmis/bmis1.svg',
     primary: '#39acda',
     brand: '#277796',
     sidebarInk: '#002852',
@@ -71,6 +76,9 @@ const SCHOOL_THEMES: Readonly<Partial<Record<string, SchoolTheme>>> = {
   blv: {
     ...GROUP_THEME,
     primary: '#0099bc',
+    logo: 'images/logos/blv/blv-logo.svg',
+    logoBackground: '#ffffff',
+    sidebarBackground: 'images/logos/blv/blv-sidebar.webp',
     brand: '#007995',
     sidebarInk: '#001529',
   },
