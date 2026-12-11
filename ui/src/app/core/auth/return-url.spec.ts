@@ -14,6 +14,7 @@ describe('safeReturnUrl', () => {
     'javascript:alert(1)',
     '/login',
     '/login?returnUrl=/x',
+    '/igcse/login?returnUrl=/igcse',
   ])('rejects %s', (url) => {
     expect(safeReturnUrl(url)).toBe('/');
   });

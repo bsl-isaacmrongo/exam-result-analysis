@@ -59,7 +59,7 @@ describe('school guards', () => {
   });
 
   it('skips the API for unavailable curricula', async () => {
-    expect(url(await run('igcse', 'bge'))).toBe('/curricula');
+    expect(url(await run('btec', 'bge'))).toBe('/curricula');
     expect(forCurriculum).not.toHaveBeenCalled();
   });
 

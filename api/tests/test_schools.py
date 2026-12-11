@@ -133,12 +133,13 @@ class ManageSchoolsTests(SchoolsTestCase):
         self.sign_in("admin")
         response = self.client.post(
             "/api/schools",
-            json={"code": " Nairobi-1 ", "name": "Nairobi", "curricula": ["IB", "ib", "A-Level"]},
+            json={"code": " Nairobi-1 ", "name": "Nairobi", "curricula": ["IB", "ib", "A-Level", " BTEC "]},
             headers=self.csrf(),
         )
         self.assertEqual(response.status_code, 201, response.text)
         self.assertEqual(response.json()["code"], "nairobi-1")
-        self.assertEqual(response.json()["curricula"], ["ib", "a-level"])
+        self.assertEqual(response.json()["curricula"], ["ib", "a-level", "btec"])
+        self.assertEqual(self.codes(self.client.get("/api/schools?curriculum=btec")), ["nairobi-1"])
 
     def test_duplicate_code_conflicts(self) -> None:
         self.sign_in("admin")

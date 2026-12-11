@@ -31,7 +31,7 @@ export const CURRICULA: readonly Curriculum[] = [
     imageUrl: 'images/igcse.png',
     programmes: 'Cambridge IGCSE',
     description: 'Subject grades and cohort comparisons.',
-    available: false,
+    available: true,
     mark: { text: 'IGCSE', class: 'bg-orange-400 text-base tracking-wide' },
   },
   {
@@ -42,6 +42,15 @@ export const CURRICULA: readonly Curriculum[] = [
     description: 'Subject grades and cohort comparisons.',
     available: false,
     mark: { text: 'A', class: 'bg-amber-400 font-display text-4xl' },
+  },
+  {
+    slug: 'btec',
+    name: 'BTEC',
+    imageUrl: 'images/btec.png',
+    programmes: 'BTEC Qualifications',
+    description: 'Vocational qualification results.',
+    available: false,
+    mark: { text: 'BTEC', class: 'bg-slate-200 text-base tracking-wide' },
   },
 ];
 

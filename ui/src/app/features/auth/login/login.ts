@@ -46,7 +46,10 @@ export class Login {
   protected readonly mode = signal<LoginMode>('google');
   protected readonly sessionExpired = this.route.snapshot.queryParamMap.get('reason') === 'expired';
 
-  private readonly returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
+  private readonly returnUrl = safeReturnUrl(
+    this.route.snapshot.queryParamMap.get('returnUrl') ??
+      (this.route.snapshot.data['destination'] as string | undefined),
+  );
   protected readonly googleLoginUrl = this.auth.googleLoginUrl(this.returnUrl);
 
   protected readonly form = inject(NonNullableFormBuilder).group({

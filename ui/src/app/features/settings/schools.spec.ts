@@ -62,20 +62,23 @@ describe('Schools', () => {
     http.expectNone(API);
   });
 
-  it('adds a school with a normalised code', async () => {
+  it('adds a BTEC school with a normalised code', async () => {
     await setup('admin');
     button('Add school').click();
     await fixture.whenStable();
     type('#school-name', 'Braeburn School');
     type('#school-code', 'Braeburn School');
-    el.querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
+    [...el.querySelectorAll('label')]
+      .find((label) => label.textContent?.trim() === 'BTEC')!
+      .querySelector('input')!
+      .click();
     el.querySelector('form')!.dispatchEvent(new Event('submit'));
 
     const req = http.expectOne(API);
     expect(req.request.body).toEqual({
       name: 'Braeburn School',
       code: 'braeburn-school',
-      curricula: ['ib'],
+      curricula: ['btec'],
     });
     req.flush({ ...req.request.body, is_active: true });
     await fixture.whenStable();

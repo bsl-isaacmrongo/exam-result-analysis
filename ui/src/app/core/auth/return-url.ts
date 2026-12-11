@@ -6,7 +6,7 @@ export function safeReturnUrl(url: string | null | undefined): string {
   if (!url || !url.startsWith('/') || url.startsWith('//') || url.startsWith('/\\')) {
     return '/';
   }
-  if (url === '/login' || url.startsWith('/login?') || url.startsWith('/login#')) {
+  if (/^\/(?:igcse\/)?login(?:[?#;]|$)/.test(url)) {
     return '/';
   }
   return url;

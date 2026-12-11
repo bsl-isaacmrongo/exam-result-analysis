@@ -18,11 +18,11 @@ describe('curriculumGuard', () => {
     return TestBed.runInInjectionContext(() => curriculumGuard(route, {} as RouterStateSnapshot));
   }
 
-  it('allows an available curriculum', () => {
-    expect(run('ib')).toBe(true);
+  it.each(['ib', 'igcse'])('allows %s', (slug) => {
+    expect(run(slug)).toBe(true);
   });
 
-  it.each(['igcse', 'unknown'])('sends %s to the curriculum picker', (slug) => {
+  it.each(['a-level', 'btec', 'unknown'])('sends %s to the curriculum picker', (slug) => {
     const result = run(slug);
     expect(result).toBeInstanceOf(UrlTree);
     expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/curricula');

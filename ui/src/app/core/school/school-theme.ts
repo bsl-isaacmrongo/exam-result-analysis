@@ -5,6 +5,7 @@ interface SchoolTheme {
   logo: string;
   logoBackground: string;
   logoName: string;
+  sectionColours?: Readonly<Record<string, string>>;
 }
 
 export const GROUP_THEME: SchoolTheme = {
@@ -15,6 +16,12 @@ export const GROUP_THEME: SchoolTheme = {
   logoBackground: '#ffffff',
   logoName: 'Braeburn Group',
 };
+
+const HIL_SECTION_COLOURS = {
+  primary1: '#1a4e93',
+  primary2: '#058f43',
+  secondary: '#7fbc4a',
+} as const;
 
 const SCHOOL_THEMES: Readonly<Partial<Record<string, SchoolTheme>>> = {
   bgr: {
@@ -31,6 +38,53 @@ const SCHOOL_THEMES: Readonly<Partial<Record<string, SchoolTheme>>> = {
     logo: 'images/logos/bge/bge-logo.png',
     logoBackground: '#002852',
     logoName: 'Braeburn Garden Estate',
+  },
+  bmis: {
+    ...GROUP_THEME,
+    primary: '#39acda',
+    brand: '#277796',
+    sidebarInk: '#002852',
+  },
+  bnis: {
+    ...GROUP_THEME,
+    primary: '#95c11f',
+    brand: '#5c7813',
+    sidebarInk: '#002852',
+  },
+  bkis: {
+    ...GROUP_THEME,
+    primary: '#e30613',
+    brand: '#e30613',
+  },
+  bisa: {
+    ...GROUP_THEME,
+    primary: '#ef7d00',
+    brand: '#aa5900',
+    sidebarInk: '#002852',
+  },
+  bdis: {
+    ...GROUP_THEME,
+    primary: '#55c9ef',
+    brand: '#32778d',
+    sidebarInk: '#002852',
+  },
+  blv: {
+    ...GROUP_THEME,
+    primary: '#0099bc',
+    brand: '#007995',
+    sidebarInk: '#001529',
+  },
+  bth: {
+    ...GROUP_THEME,
+    primary: '#04a64b',
+    brand: '#03803a',
+    sidebarInk: '#001529',
+  },
+  hil: {
+    ...GROUP_THEME,
+    primary: HIL_SECTION_COLOURS.primary1,
+    brand: HIL_SECTION_COLOURS.primary1,
+    sectionColours: HIL_SECTION_COLOURS,
   },
 };
 

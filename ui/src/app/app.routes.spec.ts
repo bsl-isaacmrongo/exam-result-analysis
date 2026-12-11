@@ -8,7 +8,7 @@ import { AuthService } from './core/auth/auth.service';
 import { ResultsService } from './core/results/results.service';
 import { SchoolService } from './core/school/school.service';
 
-const SCHOOL = { code: 'bge', name: 'Braeburn Garden Estate', curricula: ['ib'], is_active: true };
+const SCHOOL = { code: 'bge', name: 'Braeburn Garden Estate', curricula: ['ib', 'igcse'], is_active: true };
 const BGR = { code: 'bgr', name: 'Braeburn School', curricula: ['ib'], is_active: true };
 
 describe('School settings navigation', () => {
@@ -18,6 +18,7 @@ describe('School settings navigation', () => {
       import('./core/layout/dashboard.layout'),
       import('./features/settings/schools'),
       import('./features/dashboard/overview/overview'),
+      import('./features/igcse/overview/overview'),
     ]);
   }, 60_000);
 
@@ -70,6 +71,35 @@ describe('School settings navigation', () => {
     expect(toggle.textContent).toContain('Settings');
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(link.closest('ul')?.hidden).toBe(false);
+  });
+
+  it.each(['bge', 'all'])('opens the IGCSE overview for %s', async (school) => {
+    const harness = await RouterTestingHarness.create(`/igcse/${school}/overview`);
+
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent)
+      .toBe('IGCSE results overview');
+    expect(harness.routeNativeElement?.querySelector('a[href$="/subjects"]')).toBeNull();
+    expect(TestBed.inject(SchoolService).forCurriculum).toHaveBeenCalledWith('igcse');
+    expect(TestBed.inject(ResultsService).analysis).not.toHaveBeenCalled();
+  });
+
+  it('redirects an IGCSE dashboard link to the IGCSE sign-in page for guests', async () => {
+    TestBed.overrideProvider(AuthService, {
+      useValue: {
+        ensureSession: vi.fn().mockResolvedValue(null),
+        googleLoginUrl: vi.fn().mockReturnValue('/api/auth/google'),
+      },
+    });
+
+    const harness = await RouterTestingHarness.create('/igcse/bge/overview');
+    const router = TestBed.inject(Router);
+    const url = router.parseUrl(router.url);
+
+    expect(url.root.children['primary'].segments.map((segment) => segment.path))
+      .toEqual(['igcse', 'login']);
+    expect(url.queryParams['returnUrl']).toBe('/igcse/bge/overview');
+    expect(harness.routeNativeElement?.querySelector('[aria-label="Curricula"]')?.textContent)
+      .toContain('BTEC');
   });
 
   it('toggles the Settings sub-menu', async () => {

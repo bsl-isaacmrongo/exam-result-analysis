@@ -82,7 +82,12 @@ export class DashboardLayout {
   private readonly userMenuRef = viewChild<ElementRef<HTMLElement>>('userMenu');
   private readonly schoolPicker = viewChild.required(SchoolPicker);
 
-  protected readonly navSections = NAV_SECTIONS;
+  protected readonly navSections = NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) =>
+      this.route.routeConfig?.children?.some((child) => child.path === item.path),
+    ),
+  }));
   protected readonly sidebarOpen = signal(false);
   protected readonly userMenuOpen = signal(false);
   /** Path of the top-level page currently shown, e.g. `settings`. */

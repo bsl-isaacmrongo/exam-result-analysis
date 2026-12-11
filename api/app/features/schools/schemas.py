@@ -4,7 +4,7 @@ from typing import Annotated
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 # Must match the curriculum slugs used by the UI (ui/src/app/core/curriculum/curricula.ts).
-CURRICULUM_SLUGS = ("ib", "igcse", "a-level")
+CURRICULUM_SLUGS = ("ib", "igcse", "a-level", "btec")
 # "all" is the dashboard's group-wide view, so no school may use it as a code.
 RESERVED_CODES = frozenset({"all"})
 _CODE_PATTERN = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,18}[a-z0-9])?$")
