@@ -46,7 +46,7 @@ const SCHOOL_THEMES: Readonly<Partial<Record<string, SchoolTheme>>> = {
     shield: 'images/logos/bge/bge-shield.svg',
     logo: 'images/logos/bge/logo.svg',
     sidebarBackground: 'images/logos/bge/bge-sidebar.webp',
-    logoBackground: '#ffffff',
+    logoBackground: '#cea021',
     logoName: 'Braeburn Garden Estate',
   },
   bmis: {
@@ -86,6 +86,7 @@ const SCHOOL_THEMES: Readonly<Partial<Record<string, SchoolTheme>>> = {
     sidebarInk: '#002852',
     logo: 'images/logos/bdis/bdis1.svg',
     shield: 'images/logos/bdis/bdis-shield.svg',
+    logoBackground: '#32778d',
   },
   blv: {
     ...GROUP_THEME,
