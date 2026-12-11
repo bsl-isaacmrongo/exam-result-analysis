@@ -4,8 +4,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import {
   AnalysisResponse,
+  FIRST_ACADEMIC_YEAR,
   ExamSession,
   Pathway,
+  academicYearStartForSession,
+  currentAcademicYearStart,
   parseSessionParam,
   sessionParam,
 } from './results.models';
@@ -67,7 +70,13 @@ export function injectAnalysis() {
     response: response.asReadonly(),
     analysis: computed(() => response()?.analysis ?? null),
     session: computed(() => response()?.session ?? null),
-    sessions: computed(() => response()?.sessions ?? []),
+    sessions: computed(() => {
+      const currentYear = currentAcademicYearStart();
+      return (response()?.sessions ?? []).filter((session) => {
+        const startYear = academicYearStartForSession(session);
+        return startYear >= FIRST_ACADEMIC_YEAR && startYear <= currentYear;
+      });
+    }),
     loading: loading.asReadonly(),
     error: error.asReadonly(),
     reload: () => load(school(), requestedSession()),

@@ -42,8 +42,8 @@ it('aligns subjects across sessions and preserves missing and zero value added',
   expect([...page.querySelectorAll('tbody tr')].map((row) =>
     [...row.children].map((cell) => cell.textContent?.trim()),
   )).toEqual([
-    ['May 2026', '−0.33', '+1.50'],
-    ['May 2025', '0.00', '–'],
+    ['Summer 2025-2026', '−0.33', '+1.50'],
+    ['Mock 2025-2026', '0.00', '–'],
   ]);
 
   await harness.navigateByUrl('/ib/bge/subjects?pathway=cp');

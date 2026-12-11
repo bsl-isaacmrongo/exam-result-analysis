@@ -55,14 +55,18 @@
 
         <div class="grid gap-5 sm:grid-cols-[10rem_12rem]">
           <div>
-            <label for="import-year" class="block text-sm font-medium text-slate-700">Year</label>
+            <label for="import-year" class="block text-sm font-medium text-slate-700"
+              >Academic year</label
+            >
             <select
               id="import-year"
               class="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs outline-none focus:border-brand focus:ring-4 focus:ring-brand/15"
-              (change)="setYear($any($event.target).value)"
+              (change)="setAcademicYear($any($event.target).value)"
             >
-              @for (y of years(); track y) {
-                <option [value]="y" [selected]="y === year()">{{ y }}</option>
+              @for (year of years; track year) {
+                <option [value]="year" [selected]="year === academicYear()">{{
+                  academicYearLabel(year)
+                }}</option>
               }
             </select>
           </div>
@@ -75,8 +79,8 @@
               class="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs outline-none focus:border-brand focus:ring-4 focus:ring-brand/15"
               (change)="series.set($any($event.target).value)"
             >
-              <option value="may" [selected]="series() === 'may'">May</option>
-              <option value="nov" [selected]="series() === 'nov'">November</option>
+              <option value="may" [selected]="series() === 'may'">Summer</option>
+              <option value="nov" [selected]="series() === 'nov'">Mock</option>
             </select>
           </div>
         </div>
@@ -149,8 +153,8 @@
             <p class="flex items-center gap-2">
               <app-icon name="check" class="size-4" [strokeWidth]="2.5" />
               <span class="flex-1">
-                <strong>{{ kindTitle(u.kind) }}</strong> imported for {{ u.session === 'may' ? 'May' : 'November' }}
-                {{ u.year }}: {{ counts(u) }}.
+                <strong>{{ kindTitle(u.kind) }}</strong> imported for {{ sessionLabel(u) }}:
+                {{ counts(u) }}.
               </span>
               <a
                 routerLink="../overview"

@@ -21,6 +21,10 @@ import {
   IMPORT_KINDS,
   ImportKind,
   ResultImport,
+  academicYearLabel,
+  academicYears,
+  currentAcademicYearStart,
+  examYearForAcademicYear,
   sessionLabel,
   sessionParam,
 } from '../../core/results/results.models';
@@ -53,6 +57,8 @@ export class Imports {
   }));
   protected readonly kindTitle = (kind: ImportKind) => IMPORT_KINDS[kind].title;
   protected readonly sessionParam = sessionParam;
+  protected readonly sessionLabel = sessionLabel;
+  protected readonly academicYearLabel = academicYearLabel;
 
   protected readonly school = toSignal(
     inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('school') ?? '')),
@@ -68,7 +74,7 @@ export class Imports {
 
   // Form
   protected readonly kind = signal<ImportKind>('ib_results');
-  protected readonly year = signal(new Date().getFullYear());
+  protected readonly academicYear = signal(currentAcademicYearStart());
   protected readonly series = signal<ExamSeries>(new Date().getMonth() >= 9 ? 'nov' : 'may');
   protected readonly file = signal<File | null>(null);
   protected readonly dragging = signal(false);
@@ -78,10 +84,7 @@ export class Imports {
   protected readonly confirmingDelete = signal<number | null>(null);
   protected readonly deleting = signal<number | null>(null);
 
-  protected readonly years = computed(() => {
-    const now = new Date().getFullYear();
-    return Array.from({ length: 8 }, (_, i) => now + 1 - i);
-  });
+  protected readonly years = academicYears();
 
   /** Imports grouped by exam session, newest first, with what's missing. */
   protected readonly sessions = computed<SessionGroup[]>(() => {
@@ -111,7 +114,7 @@ export class Imports {
       (i) =>
         i.school === this.school() &&
         i.kind === this.kind() &&
-        i.year === this.year() &&
+        i.year === examYearForAcademicYear(this.academicYear(), this.series()) &&
         i.session === this.series(),
     ),
   );
@@ -152,9 +155,9 @@ export class Imports {
     this.dragging.set(true);
   }
 
-  protected setYear(value: string): void {
+  protected setAcademicYear(value: string): void {
     const year = Number(value);
-    if (Number.isInteger(year)) this.year.set(year);
+    if (Number.isInteger(year)) this.academicYear.set(year);
   }
 
   protected async submit(): Promise<void> {
@@ -170,7 +173,7 @@ export class Imports {
       const created = await this.results.upload({
         school: this.school(),
         kind: this.kind(),
-        year: this.year(),
+        year: examYearForAcademicYear(this.academicYear(), this.series()),
         session: this.series(),
         file,
       });

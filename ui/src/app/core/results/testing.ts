@@ -207,7 +207,7 @@ export function sampleResponse(over: Partial<AnalysisResponse> = {}): AnalysisRe
     school: 'bge',
     sessions: [
       { year: 2026, session: 'may' },
-      { year: 2025, session: 'may' },
+      { year: 2025, session: 'nov' },
     ],
     session: { year: 2026, session: 'may' },
     sources: {

@@ -40,6 +40,32 @@ export interface ExamSession {
   session: ExamSeries;
 }
 
+export const FIRST_ACADEMIC_YEAR = 2025;
+
+export function currentAcademicYearStart(date = new Date()): number {
+  return date.getFullYear() - (date.getMonth() < 8 ? 1 : 0);
+}
+
+export function academicYears(date = new Date()): number[] {
+  const end = currentAcademicYearStart(date);
+  return Array.from(
+    { length: Math.max(0, end - FIRST_ACADEMIC_YEAR + 1) },
+    (_, index) => FIRST_ACADEMIC_YEAR + index,
+  );
+}
+
+export function academicYearLabel(startYear: number): string {
+  return `${startYear}-${startYear + 1}`;
+}
+
+export function academicYearStartForSession(session: ExamSession): number {
+  return session.session === 'may' ? session.year - 1 : session.year;
+}
+
+export function examYearForAcademicYear(startYear: number, session: ExamSeries): number {
+  return session === 'may' ? startYear + 1 : startYear;
+}
+
 export interface VaSummary {
   entries: number;
   average_grade: number | null;
@@ -209,7 +235,8 @@ export const PATHWAY_LABELS: Record<Pathway, string> = {
 
 export function sessionLabel(session: ExamSession | null | undefined): string {
   if (!session) return '';
-  return `${session.session === 'may' ? 'May' : 'November'} ${session.year}`;
+  const name = session.session === 'may' ? 'Summer' : 'Mock';
+  return `${name} ${academicYearLabel(academicYearStartForSession(session))}`;
 }
 
 /** Query-param form: `2026-may`. */

@@ -43,7 +43,7 @@ it('compares the previous cohort by default and updates the table for programme 
   expect(analysis.mock.calls).toEqual([['bge', null], ['bge', latest.sessions[1]]]);
   expect(table.querySelector('thead')?.textContent).toContain('DP diploma rate');
   expect(table.querySelector('thead')?.textContent).toContain('CP certificate rate');
-  expect(table.querySelector('tbody tr:last-child')?.textContent).toContain('May 2025');
+  expect(table.querySelector('tbody tr:last-child')?.textContent).toContain('Mock 2025-2026');
   expect(table.querySelector('tbody tr:last-child td:nth-last-child(2)')?.textContent?.trim()).toBe('–');
   expect(page.querySelector('[aria-labelledby="cohort-baseline"] table')?.textContent).toContain('100–109');
 

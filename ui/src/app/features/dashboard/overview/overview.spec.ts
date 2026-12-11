@@ -74,7 +74,7 @@ describe('Overview', () => {
     const harness = await render(sampleResponse());
     const el = harness.routeNativeElement!;
     expect(analysis).toHaveBeenCalledWith('bge', null);
-    expect(el.textContent?.replace(/\s+/g, ' ')).toContain('May 2026 session · Combined');
+    expect(el.textContent?.replace(/\s+/g, ' ')).toContain('Summer 2025-2026 session · Combined');
     expect([...el.querySelectorAll('article h2')].map((h) => h.textContent?.trim())).toContain(
       'Subject uptake',
     );
@@ -112,11 +112,11 @@ describe('Overview', () => {
     expect(el.textContent).toContain('Diploma pass rate');
 
     const select = el.querySelector<HTMLSelectElement>('#analysis-session')!;
-    select.value = '2025-may';
+    select.value = '2025-nov';
     select.dispatchEvent(new Event('change'));
     await harness.fixture.whenStable();
-    expect(TestBed.inject(Router).url).toBe('/ib/bge/overview?pathway=dp&session=2025-may');
-    expect(analysis).toHaveBeenLastCalledWith('bge', { year: 2025, session: 'may' });
+    expect(TestBed.inject(Router).url).toBe('/ib/bge/overview?pathway=dp&session=2025-nov');
+    expect(analysis).toHaveBeenLastCalledWith('bge', { year: 2025, session: 'nov' });
   });
 
   it('flags students who could not be matched to CEM', async () => {

@@ -2,7 +2,14 @@ import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { parseSessionParam, sessionLabel, sessionParam } from './results.models';
+import {
+  academicYearLabel,
+  academicYears,
+  examYearForAcademicYear,
+  parseSessionParam,
+  sessionLabel,
+  sessionParam,
+} from './results.models';
 import { ResultsService, importErrorMessage } from './results.service';
 
 const API = 'http://localhost:8000/api';
@@ -76,10 +83,19 @@ describe('importErrorMessage', () => {
 
 describe('session helpers', () => {
   it('formats and parses sessions', () => {
-    expect(sessionLabel({ year: 2026, session: 'nov' })).toBe('November 2026');
+    expect(sessionLabel({ year: 2026, session: 'nov' })).toBe('Mock 2026-2027');
+    expect(sessionLabel({ year: 2026, session: 'may' })).toBe('Summer 2025-2026');
     expect(sessionParam({ year: 2026, session: 'may' })).toBe('2026-may');
     expect(parseSessionParam('2025-nov')).toEqual({ year: 2025, session: 'nov' });
     expect(parseSessionParam('2025-june')).toBeNull();
     expect(parseSessionParam(null)).toBeNull();
+  });
+
+  it('builds September-based academic-year options and maps exam years', () => {
+    expect(academicYears(new Date(2026, 7, 31))).toEqual([2025]);
+    expect(academicYears(new Date(2026, 8, 1))).toEqual([2025, 2026]);
+    expect(academicYearLabel(2025)).toBe('2025-2026');
+    expect(examYearForAcademicYear(2025, 'may')).toBe(2026);
+    expect(examYearForAcademicYear(2025, 'nov')).toBe(2025);
   });
 });

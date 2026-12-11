@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { AuthService } from '../../core/auth/auth.service';
-import { ResultImport } from '../../core/results/results.models';
+import { academicYearLabel, academicYears, ResultImport } from '../../core/results/results.models';
 import { ResultsService } from '../../core/results/results.service';
 import { Imports } from './imports';
 
@@ -66,6 +66,20 @@ describe('Imports', () => {
     const created = { ...RESULTS, id: 2, kind: 'cem' as const, filename: 'CEM.xlsx', summary: { students: 52, predictions: 230, warnings: [] } };
     service.upload.mockResolvedValue(created);
 
+    const yearSelect = el.querySelector<HTMLSelectElement>('#import-year')!;
+    expect([...yearSelect.options].map((option) => option.textContent?.trim())).toEqual(
+      academicYears().map(academicYearLabel),
+    );
+    yearSelect.value = '2025';
+    yearSelect.dispatchEvent(new Event('change'));
+    const sessionSelect = el.querySelector<HTMLSelectElement>('#import-session')!;
+    expect([...sessionSelect.options].map((option) => option.textContent?.trim())).toEqual([
+      'Summer',
+      'Mock',
+    ]);
+    sessionSelect.value = 'may';
+    sessionSelect.dispatchEvent(new Event('change'));
+
     // Radios are CEM baseline, then IB results.
     el.querySelectorAll<HTMLInputElement>('input[type=radio]')[0].click();
     choose(el, new File(['x'], 'CEM.xlsx'));
@@ -75,7 +89,13 @@ describe('Imports', () => {
     await harness.fixture.whenStable();
 
     expect(service.upload).toHaveBeenCalledWith(
-      expect.objectContaining({ school: 'bge', kind: 'cem', file: expect.any(File) }),
+      expect.objectContaining({
+        school: 'bge',
+        kind: 'cem',
+        year: 2026,
+        session: 'may',
+        file: expect.any(File),
+      }),
     );
     expect(el.querySelector('[role=status]')?.textContent).toContain('52 students · 230 predictions');
     expect(el.querySelector('a[href^="/ib/bge/overview?session="]')).not.toBeNull();
